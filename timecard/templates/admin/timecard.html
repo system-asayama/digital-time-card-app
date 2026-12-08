@@ -1,0 +1,62 @@
+{% extends "admin/_base.html" %}
+{% block title %}{{ emp.name }} のタイムカード{% endblock %}
+{% block content %}
+{% set month = card.first.strftime('%Y-%m') %}
+<div class="page-head">
+  <h1>{{ emp.code }} {{ emp.name }} さんのタイムカード</h1>
+  <a class="btn" href="{{ url_for('admin.timecard_csv', emp_id=emp.id, month=month) }}">CSV ダウンロード</a>
+</div>
+{% with month_endpoint='admin.timecard', month_args={'emp_id': emp.id} %}{% include "_timecard.html" %}{% endwith %}
+
+<h2>打刻の修正</h2>
+<p class="muted small">修正・追加・削除はすべて理由とともに操作履歴に記録されます。</p>
+<div class="table-wrap">
+<table class="punches">
+  <thead><tr><th>日時</th><th>種類</th><th>修正理由 / メモ</th><th>登録元</th><th></th></tr></thead>
+  <tbody>
+  {% for p in punches %}
+    <tr>
+      <td>
+        <form method="post" action="{{ url_for('admin.punch_update', punch_id=p.id) }}" id="f{{ p.id }}">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="month" value="{{ month }}">
+          <input type="datetime-local" name="at" value="{{ p.at|inputdt }}" required>
+        </form>
+      </td>
+      <td>
+        <select form="f{{ p.id }}" name="kind">
+          {% for k in KINDS %}<option value="{{ k }}" {{ 'selected' if k == p.kind }}>{{ KIND_LABELS[k] }}</option>{% endfor %}
+        </select>
+      </td>
+      <td><input form="f{{ p.id }}" name="note" value="{{ p.note or '' }}" placeholder="修正理由（必須）"></td>
+      <td>{{ '打刻端末' if p.source == 'kiosk' else '管理者' }}</td>
+      <td class="actions-cell">
+        <button form="f{{ p.id }}" class="btn btn-small">保存</button>
+        <form method="post" action="{{ url_for('admin.punch_delete', punch_id=p.id) }}" class="inline"
+              onsubmit="const r = prompt('削除理由を入力してください'); if (r === null) return false; this.note.value = r; return true;">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="month" value="{{ month }}">
+          <input type="hidden" name="note">
+          <button class="btn btn-small btn-danger">削除</button>
+        </form>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">この月の打刻はありません</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="card">
+  <h3>打刻を追加（打刻漏れの補正など）</h3>
+  <form method="post" action="{{ url_for('admin.punch_add', emp_id=emp.id) }}" class="inline-form">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="month" value="{{ month }}">
+    <input type="datetime-local" name="at" required>
+    <select name="kind">{% for k in KINDS %}<option value="{{ k }}">{{ KIND_LABELS[k] }}</option>{% endfor %}</select>
+    <input name="note" placeholder="理由（例: 退勤打刻忘れ）" required>
+    <button class="btn btn-primary">追加</button>
+  </form>
+</div>
+{% endblock %}

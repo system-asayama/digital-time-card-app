@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}マイタイムカード{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ emp.name }} さんのタイムカード</h1>
+  <form method="post" action="{{ url_for('me.logout') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="btn">ログアウト</button>
+  </form>
+</div>
+{% with month_endpoint='me.timecard', month_args={} %}{% include "_timecard.html" %}{% endwith %}
+<p class="muted small">打刻漏れ・誤りがあれば管理者に修正を依頼してください。</p>
+{% endblock %}

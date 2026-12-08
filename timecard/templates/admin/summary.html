@@ -1,0 +1,35 @@
+{% extends "admin/_base.html" %}
+{% block title %}月次集計{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>月次集計</h1>
+  <a class="btn" href="{{ url_for('admin.summary_csv', month=first.strftime('%Y-%m')) }}">CSV ダウンロード</a>
+</div>
+<div class="month-nav">
+  <a class="btn" href="{{ url_for('admin.summary', month=prev.strftime('%Y-%m')) }}">‹ 前月</a>
+  <h2>{{ first.year }}年{{ first.month }}月</h2>
+  <a class="btn" href="{{ url_for('admin.summary', month=next.strftime('%Y-%m')) }}">翌月 ›</a>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>社員番号</th><th>氏名</th><th>出勤日数</th><th>実働</th><th>残業</th><th>深夜</th><th>休憩</th><th>要確認</th><th>給与概算</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.emp.code }}</td>
+      <td><a href="{{ url_for('admin.timecard', emp_id=r.emp.id, month=first.strftime('%Y-%m')) }}">{{ r.emp.name }}</a></td>
+      <td>{{ r.totals.days }}</td>
+      <td>{{ r.totals.worked|hm }}</td>
+      <td>{{ r.totals.overtime|hm }}</td>
+      <td>{{ r.totals.night|hm }}</td>
+      <td>{{ r.totals.breaks|hm }}</td>
+      <td class="{{ 'warn' if r.totals.issues }}">{{ r.totals.issues or '' }}</td>
+      <td>{% if r.totals.wage is not none %}¥{{ r.totals.wage|yen }}{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="9" class="muted">データがありません</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

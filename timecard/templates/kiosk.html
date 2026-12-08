@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}打刻{% endblock %}
+{% block body_class %}kiosk{% endblock %}
+{% block content %}
+<section class="clock-panel">
+  <div id="clock-date" class="clock-date"></div>
+  <div id="clock-time" class="clock-time">--:--:--</div>
+</section>
+
+<section class="kiosk-grid">
+  <div class="card">
+    <form id="auth-form" autocomplete="off">
+      <label>社員番号
+        <input id="code" name="code" inputmode="numeric" required autofocus>
+      </label>
+      <label>PIN
+        <input id="pin" name="pin" type="password" inputmode="numeric" required>
+      </label>
+      <div class="numpad" id="numpad">
+        {% for k in ['1','2','3','4','5','6','7','8','9','C','0','←'] %}
+        <button type="button" data-key="{{ k }}">{{ k }}</button>
+        {% endfor %}
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">確認</button>
+    </form>
+  </div>
+
+  <div class="card" id="action-card">
+    <p id="who" class="who muted">社員番号と PIN を入力してください</p>
+    <div class="actions">
+      <button class="btn-action in" data-kind="in" disabled>出勤</button>
+      <button class="btn-action out" data-kind="out" disabled>退勤</button>
+      <button class="btn-action break" data-kind="break_start" disabled>休憩開始</button>
+      <button class="btn-action break" data-kind="break_end" disabled>休憩終了</button>
+    </div>
+    <ul id="today" class="today-list"></ul>
+  </div>
+</section>
+
+<div id="toast" class="toast" hidden></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='kiosk.js') }}"></script>
+{% endblock %}

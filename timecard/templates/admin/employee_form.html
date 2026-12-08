@@ -1,0 +1,27 @@
+{% extends "admin/_base.html" %}
+{% block title %}{{ '従業員の編集' if emp else '従業員の登録' }}{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>{{ '従業員の編集' if emp else '従業員の登録' }}</h1>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>社員番号 <input name="code" value="{{ form.code or (emp.code if emp else '') }}" required></label>
+    <label>氏名 <input name="name" value="{{ form.name or (emp.name if emp else '') }}" required></label>
+    <label>PIN（4〜8 桁の数字）{% if emp %}<small class="muted">変更する場合のみ入力</small>{% endif %}
+      <input name="pin" type="password" inputmode="numeric" pattern="\d{4,8}" {{ '' if emp else 'required' }}>
+    </label>
+    <label>時給（円・任意） <input name="hourly_wage" inputmode="numeric"
+      value="{{ form.hourly_wage or (emp.hourly_wage if emp and emp.hourly_wage else '') }}"></label>
+    <label>状態
+      <select name="active">
+        <option value="1" {{ 'selected' if not emp or emp.active }}>在籍</option>
+        <option value="0" {{ 'selected' if emp and not emp.active }}>退職・停止（打刻不可）</option>
+      </select>
+    </label>
+    <div class="row-buttons">
+      <a class="btn" href="{{ url_for('admin.employees') }}">戻る</a>
+      <button class="btn btn-primary">保存</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

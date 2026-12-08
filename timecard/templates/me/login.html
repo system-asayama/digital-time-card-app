@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}マイタイムカード ログイン{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>マイタイムカード</h1>
+  <p class="muted">自分の勤務記録を確認できます。</p>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>社員番号 <input name="code" inputmode="numeric" required autofocus></label>
+    <label>PIN <input name="pin" type="password" inputmode="numeric" required></label>
+    <button class="btn btn-primary btn-block">ログイン</button>
+  </form>
+</div>
+{% endblock %}

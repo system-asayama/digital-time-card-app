@@ -1,6 +1,3 @@
-from flask import Flask
-app = Flask(__name__)
+from timecard import create_app
 
-@app.route("/")
-def index():
-    return "<h1>🐳 digital-time-card-app</h1><p>Compose: web + db</p>"
+app = create_app()

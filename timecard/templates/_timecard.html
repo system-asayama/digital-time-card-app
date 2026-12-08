@@ -1,0 +1,43 @@
+{# 月次タイムカード表（従業員画面・管理画面で共用）。card, prev, next, month_endpoint, month_args を受け取る #}
+<div class="month-nav">
+  <a class="btn" href="{{ url_for(month_endpoint, month=prev.strftime('%Y-%m'), **month_args) }}">‹ 前月</a>
+  <h2>{{ card.first.year }}年{{ card.first.month }}月</h2>
+  <a class="btn" href="{{ url_for(month_endpoint, month=next.strftime('%Y-%m'), **month_args) }}">翌月 ›</a>
+</div>
+
+<div class="totals">
+  <div><span>出勤日数</span><strong>{{ card.totals.days }}日</strong></div>
+  <div><span>実働</span><strong>{{ card.totals.worked|hm }}</strong></div>
+  <div><span>残業</span><strong>{{ card.totals.overtime|hm }}</strong></div>
+  <div><span>深夜</span><strong>{{ card.totals.night|hm }}</strong></div>
+  <div><span>休憩</span><strong>{{ card.totals.breaks|hm }}</strong></div>
+  {% if card.totals.wage is not none %}<div><span>給与概算</span><strong>¥{{ card.totals.wage|yen }}</strong></div>{% endif %}
+  <div class="{{ 'warn' if card.totals.issues }}"><span>要確認</span><strong>{{ card.totals.issues }}件</strong></div>
+</div>
+
+<div class="table-wrap">
+<table class="timecard">
+  <thead>
+    <tr><th>日付</th><th>出勤</th><th>退勤</th><th>休憩</th><th>実働</th><th>残業</th><th>深夜</th><th>備考</th></tr>
+  </thead>
+  <tbody>
+  {% for r in card.rows %}
+    <tr class="{{ 'sat' if r.weekday == '土' }} {{ 'sun' if r.weekday == '日' }} {{ 'has-issue' if r.issues }}">
+      <td class="date">{% if r.first_of_day %}{{ r.date.day }}（{{ r.weekday }}）{% endif %}</td>
+      {% if r.shift %}
+        <td>{{ r.start|hhmm(r.date) }}</td>
+        <td>{% if r.is_open %}<span class="badge status-working">勤務中</span>{% else %}{{ r.end|hhmm(r.date) }}{% endif %}</td>
+        <td>{{ r.breaks|hm }}</td>
+        <td>{{ r.worked|hm }}</td>
+        <td>{{ r.overtime|hm if r.overtime else '' }}</td>
+        <td>{{ r.night|hm if r.night else '' }}</td>
+        <td class="issues">{{ r.issues|join(' / ') }}</td>
+      {% else %}
+        <td colspan="7"></td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted small">※ 残業は 1 日の実働が所定労働時間を超えた分、深夜は 22:00〜翌5:00 の実働です。給与概算は時給×実働に残業・深夜の割増（各25%）を加えた目安です。</p>

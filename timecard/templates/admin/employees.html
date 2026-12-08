@@ -1,0 +1,29 @@
+{% extends "admin/_base.html" %}
+{% block title %}従業員{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>従業員</h1>
+  <a class="btn btn-primary" href="{{ url_for('admin.employee_form') }}">＋ 従業員を登録</a>
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>社員番号</th><th>氏名</th><th>時給</th><th>状態</th><th></th></tr></thead>
+  <tbody>
+  {% for e in employees %}
+    <tr class="{{ 'inactive' if not e.active }}">
+      <td>{{ e.code }}</td>
+      <td>{{ e.name }}</td>
+      <td>{% if e.hourly_wage %}¥{{ e.hourly_wage|yen }}{% endif %}</td>
+      <td>{{ '在籍' if e.active else '退職・停止' }}{% if e.locked_until %} <span class="badge warn">ロック</span>{% endif %}</td>
+      <td class="actions-cell">
+        <a href="{{ url_for('admin.timecard', emp_id=e.id) }}">タイムカード</a>
+        <a href="{{ url_for('admin.employee_form', emp_id=e.id) }}">編集</a>
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">まだ登録されていません</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

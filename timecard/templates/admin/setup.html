@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}初期設定{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>初期設定</h1>
+  <p class="muted">最初の管理者アカウントを作成します（この画面は 1 回だけ表示されます）。</p>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>会社・店舗名（任意） <input name="company_name" placeholder="例: ○○商店"></label>
+    <label>管理者ユーザー名 <input name="username" required autofocus></label>
+    <label>パスワード（8 文字以上） <input name="password" type="password" minlength="8" required></label>
+    <label>パスワード（確認） <input name="password2" type="password" minlength="8" required></label>
+    <button class="btn btn-primary btn-block">作成して開始</button>
+  </form>
+</div>
+{% endblock %}

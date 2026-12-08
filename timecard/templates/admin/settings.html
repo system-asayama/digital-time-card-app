@@ -1,0 +1,19 @@
+{% extends "admin/_base.html" %}
+{% block title %}設定{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>設定</h1>
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label>会社・店舗名 <input name="company_name" value="{{ company }}"></label>
+    <label>1 日の所定労働時間（時間）
+      <input name="regular_hours" type="number" step="0.25" min="1" max="24" value="{{ '%g'|format(regular_hours) }}">
+      <small class="muted">これを超えた実働を残業として集計します（法定は 8 時間）</small>
+    </label>
+    <label>管理者パスワードの変更（変更する場合のみ）
+      <input name="new_password" type="password" minlength="8" autocomplete="new-password">
+    </label>
+    <button class="btn btn-primary btn-block">保存</button>
+  </form>
+</div>
+{% endblock %}

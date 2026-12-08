@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block nav %}
+  <a href="{{ url_for('admin.dashboard') }}">本日の状況</a>
+  <a href="{{ url_for('admin.employees') }}">従業員</a>
+  <a href="{{ url_for('admin.summary') }}">月次集計</a>
+  <a href="{{ url_for('admin.audit_log') }}">操作履歴</a>
+  <a href="{{ url_for('admin.settings') }}">設定</a>
+  <a href="{{ url_for('kiosk.index') }}" target="_blank">打刻画面</a>
+  <form method="post" action="{{ url_for('admin.logout') }}" class="inline">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <button class="linklike">ログアウト（{{ g.admin.username }}）</button>
+  </form>
+{% endblock %}

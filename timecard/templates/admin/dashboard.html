@@ -1,0 +1,31 @@
+{% extends "admin/_base.html" %}
+{% block title %}本日の状況{% endblock %}
+{% block content %}
+<h1>本日の勤務状況 <small class="muted">{{ today.year }}/{{ today.month }}/{{ today.day }}</small></h1>
+<div class="totals">
+  <div><span>勤務中</span><strong>{{ counts.working }}人</strong></div>
+  <div><span>休憩中</span><strong>{{ counts.on_break }}人</strong></div>
+  <div><span>勤務外</span><strong>{{ counts.off }}人</strong></div>
+</div>
+{% if not rows %}
+  <div class="card">従業員がまだ登録されていません。<a href="{{ url_for('admin.employee_form') }}">従業員を登録する</a></div>
+{% else %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>社員番号</th><th>氏名</th><th>状況</th><th>本日の出勤</th><th>本日の退勤</th><th></th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.emp.code }}</td>
+      <td>{{ r.emp.name }}</td>
+      <td><span class="badge status-{{ r.status }}">{{ STATUS_LABELS[r.status] }}</span></td>
+      <td>{{ r.first_in|hhmm }}</td>
+      <td>{{ r.last_out|hhmm }}</td>
+      <td><a href="{{ url_for('admin.timecard', emp_id=r.emp.id) }}">タイムカード</a></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

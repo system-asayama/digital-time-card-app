@@ -1,0 +1,20 @@
+{% extends "admin/_base.html" %}
+{% block title %}操作履歴{% endblock %}
+{% block content %}
+<h1>操作履歴 <small class="muted">最新 500 件</small></h1>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>日時</th><th>操作者</th><th>操作</th><th>内容</th></tr></thead>
+  <tbody>
+  {% set labels = {'admin_setup':'初期設定','employee_create':'従業員登録','employee_update':'従業員更新',
+     'punch_add':'打刻追加','punch_update':'打刻修正','punch_delete':'打刻削除',
+     'settings_update':'設定変更','admin_password':'パスワード変更'} %}
+  {% for l in logs %}
+    <tr><td>{{ l.at|localdt }}</td><td>{{ l.actor }}</td><td>{{ labels.get(l.action, l.action) }}</td><td>{{ l.detail }}</td></tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">履歴はありません</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
