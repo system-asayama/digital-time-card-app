@@ -29,7 +29,7 @@
         </select>
       </td>
       <td><input form="f{{ p.id }}" name="note" value="{{ p.note or '' }}" placeholder="修正理由（必須）"></td>
-      <td>{{ '打刻端末' if p.source == 'kiosk' else '管理者' }}</td>
+      <td>{{ {'kiosk': '打刻端末', 'admin': '管理者', 'request': '申請承認'}.get(p.source, p.source) }}</td>
       <td class="actions-cell">
         <button form="f{{ p.id }}" class="btn btn-small">保存</button>
         <form method="post" action="{{ url_for('admin.punch_delete', punch_id=p.id) }}" class="inline"

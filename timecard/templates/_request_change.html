@@ -1,0 +1,10 @@
+{# 申請内容（元の打刻 → 希望）を 1 行で表示。req を受け取る #}
+{% if req.action == 'add' %}
+  <span class="req-new">{{ KIND_LABELS[req.kind] }} {{ req.at|localdt }}</span> を追加
+{% elif req.action == 'update' %}
+  <span class="req-old">{{ KIND_LABELS[req.orig_kind] }} {{ req.orig_at|localdt }}</span>
+  → <span class="req-new">{{ KIND_LABELS[req.kind] }} {{ req.at|localdt }}</span>
+  {% if req.moves_date %}<div><span class="badge warn">⚠ 日付が変わります</span></div>{% endif %}
+{% else %}
+  <span class="req-old">{{ KIND_LABELS[req.orig_kind] }} {{ req.orig_at|localdt }}</span> を削除
+{% endif %}

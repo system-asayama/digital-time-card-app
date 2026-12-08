@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block nav %}
   <a href="{{ url_for('admin.dashboard') }}">本日の状況</a>
+  <a href="{{ url_for('admin.requests_list') }}">修正申請{% if g.pending_requests %}<span class="nav-count">{{ g.pending_requests }}</span>{% endif %}</a>
   <a href="{{ url_for('admin.employees') }}">従業員</a>
   <a href="{{ url_for('admin.summary') }}">月次集計</a>
   <a href="{{ url_for('admin.audit_log') }}">操作履歴</a>

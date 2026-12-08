@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}打刻修正の申請{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>打刻の{{ REQUEST_ACTIONS[action] }}を申請</h1>
+  {% if punch %}
+    <p class="current-punch">対象の打刻：<strong>{{ KIND_LABELS[punch.kind] }} {{ punch.at|localdt }}</strong></p>
+  {% endif %}
+  <form method="post">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="{{ action }}">
+    <input type="hidden" name="month" value="{{ month }}">
+    {% if punch %}<input type="hidden" name="punch_id" value="{{ punch.id }}">{% endif %}
+    {% if action != 'delete' %}
+      <label>{{ '正しい日時' if action == 'update' else '日時' }}
+        <input type="datetime-local" name="at" required
+               value="{{ form.at or (punch.at|inputdt if punch else '') }}">
+      </label>
+      <label>種類
+        <select name="kind">
+          {% set selected = form.kind or (punch.kind if punch else 'out') %}
+          {% for k in KINDS %}<option value="{{ k }}" {{ 'selected' if k == selected }}>{{ KIND_LABELS[k] }}</option>{% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    <label>理由
+      <input name="reason" maxlength="200" required value="{{ form.reason or '' }}"
+             placeholder="{{ '例: 退勤の打刻を忘れた' if action == 'add' else ('例: 誤って押した' if action == 'delete' else '例: 打刻が遅れた（実際は 9:00 出勤）') }}">
+    </label>
+    <div class="row-buttons">
+      <a class="btn" href="{{ url_for('me.timecard', month=month or None) }}">戻る</a>
+      <button class="btn btn-primary">申請する</button>
+    </div>
+  </form>
+  <p class="muted small">管理者が承認するとタイムカードに反映されます。</p>
+</div>
+{% endblock %}

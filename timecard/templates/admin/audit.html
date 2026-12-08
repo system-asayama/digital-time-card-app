@@ -8,7 +8,8 @@
   <tbody>
   {% set labels = {'admin_setup':'初期設定','employee_create':'従業員登録','employee_update':'従業員更新',
      'punch_add':'打刻追加','punch_update':'打刻修正','punch_delete':'打刻削除',
-     'settings_update':'設定変更','admin_password':'パスワード変更'} %}
+     'settings_update':'設定変更','admin_password':'パスワード変更',
+     'request_approve':'申請承認','request_reject':'申請却下'} %}
   {% for l in logs %}
     <tr><td>{{ l.at|localdt }}</td><td>{{ l.actor }}</td><td>{{ labels.get(l.action, l.action) }}</td><td>{{ l.detail }}</td></tr>
   {% else %}

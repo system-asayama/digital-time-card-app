@@ -9,5 +9,67 @@
   </form>
 </div>
 {% with month_endpoint='me.timecard', month_args={} %}{% include "_timecard.html" %}{% endwith %}
-<p class="muted small">打刻漏れ・誤りがあれば管理者に修正を依頼してください。</p>
+{% set month = card.first.strftime('%Y-%m') %}
+<div class="page-head">
+  <h2>打刻一覧</h2>
+  <a class="btn btn-primary" href="{{ url_for('me.request_new', action='add', month=month) }}">＋ 打刻の追加を申請</a>
+</div>
+<p class="muted small">打刻忘れや押し間違いは、ここから修正を申請できます。管理者が承認すると反映されます。</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>日時</th><th>種類</th><th>メモ</th><th></th></tr></thead>
+  <tbody>
+  {% for p in punches %}
+    <tr>
+      <td>{{ p.at|localdt }}</td>
+      <td>{{ KIND_LABELS[p.kind] }}</td>
+      <td class="muted small">{{ p.note or '' }}</td>
+      <td class="actions-cell">
+        {% if p.id in pending_ids %}
+          <span class="badge status-on_break">申請中</span>
+        {% else %}
+          <a href="{{ url_for('me.request_new', action='update', punch_id=p.id, month=month) }}">変更を申請</a>
+          <a href="{{ url_for('me.request_new', action='delete', punch_id=p.id, month=month) }}">削除を申請</a>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">この月の打刻はありません</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<h2>修正申請の履歴</h2>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>申請日時</th><th>種類</th><th>内容</th><th>理由</th><th>状態</th><th></th></tr></thead>
+  <tbody>
+  {% for req in requests %}
+    <tr>
+      <td>{{ req.created_at|localdt }}</td>
+      <td>{{ REQUEST_ACTIONS[req.action] }}</td>
+      <td>{% include "_request_change.html" %}</td>
+      <td class="wrap">{{ req.reason }}</td>
+      <td>
+        <span class="badge req-{{ req.status }}">{{ REQUEST_STATUSES[req.status] }}</span>
+        {% if req.review_comment %}<div class="small muted wrap">管理者: {{ req.review_comment }}</div>{% endif %}
+      </td>
+      <td>
+        {% if req.status == 'pending' %}
+        <form method="post" action="{{ url_for('me.request_cancel', req_id=req.id) }}" class="inline"
+              onsubmit="return confirm('この申請を取り下げますか？')">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <input type="hidden" name="month" value="{{ month }}">
+          <button class="btn btn-small">取り下げ</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">申請はありません</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
 {% endblock %}

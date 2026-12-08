@@ -2,16 +2,16 @@
 import csv
 import io
 import re
-from datetime import datetime
 from functools import wraps
 
 from flask import (Blueprint, Response, abort, flash, g, redirect, render_template, request,
                    session, url_for)
 
-from .models import AdminUser, AuditLog, Employee, Punch, audit, db, get_setting, set_setting
-from .services import (employee_state, local_day_start, month_timecard, parse_month, punches_between,
+from .models import AdminUser, AuditLog, CorrectionRequest, Employee, Punch, audit, db, get_setting, set_setting
+from .services import (REQUEST_STATUSES, apply_correction_request, employee_state, local_day_start,
+                       month_timecard, parse_month, parse_local_dt, pending_request_count, punches_between,
                        regular_minutes, shift_month)
-from .worktime import KIND_LABELS, KINDS, STATUS_LABELS, TZ, fmt_minutes, fmt_time, now_utc, to_local, to_utc
+from .worktime import KIND_LABELS, KINDS, STATUS_LABELS, TZ, fmt_minutes, fmt_time, now_utc, to_local
 
 bp = Blueprint("admin", __name__, url_prefix="/admin")
 
@@ -27,6 +27,7 @@ def admin_required(view):
                 return redirect(url_for("admin.setup"))
             return redirect(url_for("admin.login", next=request.path))
         g.admin = user
+        g.pending_requests = pending_request_count()
         return view(*args, **kwargs)
 
     return wrapper
@@ -171,13 +172,6 @@ def timecard(emp_id):
                            prev=shift_month(first, -1), next=shift_month(first, 1), KINDS=KINDS)
 
 
-def _parse_local_dt(value: str):
-    try:
-        return to_utc(datetime.strptime(value, "%Y-%m-%dT%H:%M").replace(tzinfo=TZ))
-    except (TypeError, ValueError):
-        return None
-
-
 def _punch_desc(p: Punch) -> str:
     return f"{p.employee.code} {p.employee.name} {KIND_LABELS[p.kind]} {to_local(p.at):%Y-%m-%d %H:%M}"
 
@@ -186,7 +180,7 @@ def _punch_desc(p: Punch) -> str:
 @admin_required
 def punch_add(emp_id):
     emp = _get_employee(emp_id)
-    at = _parse_local_dt(request.form.get("at"))
+    at = parse_local_dt(request.form.get("at"))
     kind = request.form.get("kind")
     note = (request.form.get("note") or "").strip()[:200]
     if at is None or kind not in KINDS:
@@ -206,7 +200,7 @@ def punch_add(emp_id):
 @admin_required
 def punch_update(punch_id):
     p = db.session.get(Punch, punch_id) or abort(404)
-    at = _parse_local_dt(request.form.get("at"))
+    at = parse_local_dt(request.form.get("at"))
     kind = request.form.get("kind")
     note = (request.form.get("note") or "").strip()[:200]
     if at is None or kind not in KINDS:
@@ -233,6 +227,64 @@ def punch_delete(punch_id):
     db.session.commit()
     flash("打刻を削除しました", "success")
     return redirect(url_for("admin.timecard", emp_id=emp_id, month=request.form.get("month")))
+
+
+# ---------- 打刻修正の申請 ----------
+
+@bp.get("/requests")
+@admin_required
+def requests_list():
+    status = request.args.get("status", "pending")
+    q = CorrectionRequest.query
+    if status in REQUEST_STATUSES:
+        q = q.filter_by(status=status)
+    order = CorrectionRequest.created_at.asc() if status == "pending" else CorrectionRequest.created_at.desc()
+    return render_template("admin/requests.html", reqs=q.order_by(order).limit(300).all(), status=status)
+
+
+def _safe_next() -> str:
+    nxt = request.form.get("next") or ""
+    return nxt if nxt.startswith("/admin") else url_for("admin.requests_list")
+
+
+def _get_request(req_id: int) -> CorrectionRequest:
+    req = db.session.get(CorrectionRequest, req_id)
+    if req is None:
+        abort(404)
+    return req
+
+
+@bp.post("/requests/<int:req_id>/approve")
+@admin_required
+def request_approve(req_id):
+    req = _get_request(req_id)
+    err = apply_correction_request(req, g.admin.username)
+    if err:
+        db.session.rollback()
+        flash(err, "error")
+    else:
+        req.review_comment = (request.form.get("comment") or "").strip()[:200] or None
+        db.session.commit()
+        flash(f"{req.employee.name} さんの申請を承認し、打刻に反映しました", "success")
+    return redirect(_safe_next())
+
+
+@bp.post("/requests/<int:req_id>/reject")
+@admin_required
+def request_reject(req_id):
+    req = _get_request(req_id)
+    comment = (request.form.get("comment") or "").strip()[:200]
+    if req.status != "pending":
+        flash("この申請は処理済みです", "error")
+    elif not comment:
+        flash("却下する場合は理由をコメントに入力してください", "error")
+    else:
+        req.status, req.reviewer, req.reviewed_at, req.review_comment = "rejected", g.admin.username, now_utc(), comment
+        audit(g.admin.username, "request_reject",
+              f"申請#{req.id} 却下: {req.employee.code} {req.employee.name}／コメント: {comment}")
+        db.session.commit()
+        flash(f"{req.employee.name} さんの申請を却下しました", "success")
+    return redirect(_safe_next())
 
 
 # ---------- 月次集計・CSV ----------

@@ -117,3 +117,21 @@ table.punches input, table.punches select { margin: 0; padding: .3rem .5rem; fon
 .toast { position: fixed; left: 50%; bottom: 2rem; transform: translateX(-50%); padding: 1rem 2rem; border-radius: 12px; font-size: 1.3rem; font-weight: 700; color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
 .toast-success { background: #065f46; }
 .toast-error { background: #991b1b; }
+
+/* 打刻修正の申請 */
+.req-old { text-decoration: line-through; color: var(--muted); }
+.req-new { font-weight: 600; }
+.req-pending { background: #fef3c7; color: #92400e; }
+.req-approved { background: #dcfce7; color: #166534; }
+.req-rejected { background: #fee2e2; color: #991b1b; }
+.req-cancelled { background: #e5e7eb; color: #4b5563; }
+td.wrap, div.wrap { white-space: normal; }
+.current-punch { background: #f1f5f9; padding: .6rem .8rem; border-radius: 8px; }
+.nav-count { display: inline-block; min-width: 1.3em; padding: 0 .35em; margin-left: .2em; border-radius: 999px; background: #dc2626; color: #fff; font-size: .75rem; text-align: center; line-height: 1.4; }
+.review-form { display: flex; gap: .4rem; align-items: center; }
+.review-form input { margin: 0; padding: .3rem .5rem; font-size: .9rem; min-width: 160px; }
+.flash-warn { background: var(--warn-bg); color: var(--warn); }
+.tabs { display: flex; gap: .25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tabs a { padding: .5rem 1rem; text-decoration: none; color: var(--muted); border-bottom: 2px solid transparent; }
+.tabs a.active { color: var(--text); border-bottom-color: var(--primary); font-weight: 600; }
+td.wrap { min-width: 12em; max-width: 22em; }

@@ -84,16 +84,18 @@ def create_app(config: dict | None = None) -> Flask:
 
     @app.context_processor
     def _inject():
-        from .services import company_name
+        from .services import REQUEST_ACTIONS, REQUEST_STATUSES, company_name
 
         return dict(csrf_token=csrf_token, company_name=company_name(),
-                    KIND_LABELS=KIND_LABELS, STATUS_LABELS=STATUS_LABELS, APP_TZ=TZ.key)
+                    KIND_LABELS=KIND_LABELS, STATUS_LABELS=STATUS_LABELS, APP_TZ=TZ.key,
+                    REQUEST_ACTIONS=REQUEST_ACTIONS, REQUEST_STATUSES=REQUEST_STATUSES)
 
     app.add_template_filter(fmt_minutes, "hm")
     app.add_template_filter(fmt_time, "hhmm")
     app.add_template_filter(lambda dt: to_local(dt).strftime("%Y-%m-%d %H:%M") if dt else "", "localdt")
     app.add_template_filter(lambda dt: to_local(dt).strftime("%Y-%m-%dT%H:%M") if dt else "", "inputdt")
     app.add_template_filter(lambda n: f"{n:,}" if n is not None else "", "yen")
+    app.add_template_filter(lambda dt: to_local(dt).strftime("%Y-%m") if dt else None, "ym")
 
     from .admin import bp as admin_bp
     from .kiosk import bp as kiosk_bp

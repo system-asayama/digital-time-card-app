@@ -1,0 +1,44 @@
+{% extends "admin/_base.html" %}
+{% block title %}修正申請{% endblock %}
+{% block content %}
+<h1>打刻修正の申請</h1>
+<div class="tabs">
+  {% for key, label in [('pending', '承認待ち'), ('approved', '承認済み'), ('rejected', '却下'), ('cancelled', '取り下げ'), ('all', 'すべて')] %}
+    <a href="{{ url_for('admin.requests_list', status=key) }}" class="{{ 'active' if status == key }}">{{ label }}
+      {% if key == 'pending' and g.pending_requests %}<span class="nav-count">{{ g.pending_requests }}</span>{% endif %}</a>
+  {% endfor %}
+</div>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>申請日時</th><th>従業員</th><th>種類</th><th>内容</th><th>理由</th><th>{{ '対応' if status == 'pending' else '状態' }}</th></tr></thead>
+  <tbody>
+  {% for req in reqs %}
+    <tr>
+      <td>{{ req.created_at|localdt }}</td>
+      <td><a href="{{ url_for('admin.timecard', emp_id=req.employee_id, month=(req.at or req.orig_at)|ym) }}">{{ req.employee.code }} {{ req.employee.name }}</a></td>
+      <td>{{ REQUEST_ACTIONS[req.action] }}</td>
+      <td>{% include "_request_change.html" %}</td>
+      <td class="wrap">{{ req.reason }}</td>
+      <td>
+        {% if req.status == 'pending' %}
+          <form method="post" class="review-form">
+            <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            <input name="comment" maxlength="200" placeholder="コメント（却下時は必須）">
+            <button class="btn btn-small btn-primary" formaction="{{ url_for('admin.request_approve', req_id=req.id) }}">承認</button>
+            <button class="btn btn-small btn-danger" formaction="{{ url_for('admin.request_reject', req_id=req.id) }}">却下</button>
+          </form>
+        {% else %}
+          <span class="badge req-{{ req.status }}">{{ REQUEST_STATUSES[req.status] }}</span>
+          {% if req.reviewer %}<div class="small muted">{{ req.reviewer }} {{ req.reviewed_at|localdt }}</div>{% endif %}
+          {% if req.review_comment %}<div class="small wrap">{{ req.review_comment }}</div>{% endif %}
+        {% endif %}
+      </td>
+    </tr>
+  {% else %}
+    <tr><td colspan="6" class="muted">該当する申請はありません</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

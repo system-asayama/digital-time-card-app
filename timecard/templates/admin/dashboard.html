@@ -2,6 +2,10 @@
 {% block title %}本日の状況{% endblock %}
 {% block content %}
 <h1>本日の勤務状況 <small class="muted">{{ today.year }}/{{ today.month }}/{{ today.day }}</small></h1>
+{% if g.pending_requests %}
+  <div class="flash flash-warn">承認待ちの打刻修正申請が {{ g.pending_requests }} 件あります。
+    <a href="{{ url_for('admin.requests_list') }}">確認する</a></div>
+{% endif %}
 <div class="totals">
   <div><span>勤務中</span><strong>{{ counts.working }}人</strong></div>
   <div><span>休憩中</span><strong>{{ counts.on_break }}人</strong></div>
